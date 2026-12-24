@@ -42,7 +42,7 @@ jobs:
 
       - name: Build CLI
         run: >
-          pyinstaller --noconfirm --clean --console
+          pyinstaller --noconfirm --clean --console --onefile
           --name Catia7ViewsCLI
           --hidden-import win32com.client
           --hidden-import win32com.client.gencache
