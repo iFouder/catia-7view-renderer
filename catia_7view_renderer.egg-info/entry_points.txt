@@ -1,0 +1,2 @@
+[console_scripts]
+catia-7views = catia_7views.cli:main

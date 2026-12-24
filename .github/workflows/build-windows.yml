@@ -1,0 +1,79 @@
+name: build-windows
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest "Pillow>=10,<12" pywin32 pyinstaller
+
+      - name: Run tests
+        run: pytest -q
+
+      - name: Build GUI
+        run: >
+          pyinstaller --noconfirm --clean --windowed
+          --name Catia7Views
+          --icon packaging/app.ico
+          --hidden-import win32com.client
+          --hidden-import win32com.client.gencache
+          catia_7views/gui.py
+
+      - name: Build CLI
+        run: >
+          pyinstaller --noconfirm --clean --console
+          --name Catia7ViewsCLI
+          --hidden-import win32com.client
+          --hidden-import win32com.client.gencache
+          catia_7views/cli.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Build installer
+        run: iscc packaging/Catia7Views.iss
+
+      - name: Package portable zip
+        run: >
+          Compress-Archive
+          -Path "dist/Catia7Views","dist/Catia7ViewsCLI.exe"
+          -DestinationPath "dist/catia-7view-renderer-win64.zip"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: catia-7view-renderer-windows
+          path: |
+            dist/Catia7Views
+            dist/Catia7ViewsCLI.exe
+            dist/catia-7view-renderer-win64.zip
+            Output/Catia7Views-Setup-*-win64.exe
+
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Output/Catia7Views-Setup-*-win64.exe
+            dist/catia-7view-renderer-win64.zip
+            dist/Catia7ViewsCLI.exe
+          generate_release_notes: true
+          fail_on_unmatched_files: true

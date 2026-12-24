@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "catia-7view-renderer"
+version = "1.0.0"
+description = "Batch-render CATProduct/3DXML files in CATIA V5 as seven white-background orthographic views"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "WorkBuddy / iFouder" }]
+dependencies = [
+  "Pillow>=10,<12",
+  "pywin32>=306; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+catia-7views = "catia_7views.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["catia_7views*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
