@@ -25,6 +25,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest "Pillow>=10,<12" pywin32 pyinstaller
 
+      - name: Install package
+        run: pip install -e .
+
       - name: Run tests
         run: pytest -q
 
